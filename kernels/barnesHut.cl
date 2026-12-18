@@ -1,7 +1,7 @@
 #define STACK_SIZE 160
 #define GROUP_SIZE 64
-#define NODE_LIST_SIZE 1024
-#define LEAF_LIST_SIZE 512
+#define NODE_LIST_SIZE 64
+#define LEAF_LIST_SIZE 32
 
 
 typedef struct Node {
@@ -27,9 +27,8 @@ __kernel void barnesHutGravity(__global const float4* posMass,
     __local int nodeCount;
     __local int leafCount;
     __local int walkDone;
-    int stack[STACK_SIZE];
+    __local int stack[STACK_SIZE];
     int top = 0;
-    stack[top++] = 0;
 
 
     int i = get_global_id(0);
@@ -44,6 +43,7 @@ __kernel void barnesHutGravity(__global const float4* posMass,
     float3 boxHalf;
 
     if(lid == 0) {
+        stack[top++] = 0;
         float3 lo = FLT_MAX;
         float3 hi = -FLT_MAX;
         for(int j = g*GROUP_SIZE; j < g*GROUP_SIZE+GROUP_SIZE && j < n ; ++j) {
